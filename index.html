@@ -48,6 +48,9 @@ textarea{width:100%;min-height:70px;font-family:inherit}
 table.t{width:100%;border-collapse:collapse;font-size:14px}table.t th,table.t td{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left}
 .ch{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.ch h3{margin:0 0 6px}
 .pnote h2{font-size:20px;margin:0}.pnote .d{color:var(--mu);font-size:13px;font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}.pnote h3{font-size:15px;margin:14px 0 4px}.pnote ul{margin:0;padding-left:20px}.pnote li{margin:3px 0}
+table.g.wk td{height:11px;min-width:13px;font-size:8px}table.g.wk th{min-width:13px}table.g.wk tr td{background-image:none}table.g.wk th.l{min-width:78px;font-size:10px;padding:1px 5px}
+table.g.wk tr.dh th{text-align:left;background:var(--ac2);color:var(--ac);font-size:12px;padding:4px 6px;white-space:normal;min-width:0;position:static}
+#aw details{border-top:1px solid var(--ln);padding:6px 0}#aw summary{cursor:pointer;padding:4px 0;font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
 .good{color:#2f8f4e;font-weight:600}.bad{color:#c0392b;font-weight:600}
 .mu{color:var(--mu);font-size:13px}.warn{background:#fff3cd;color:#664d03;padding:8px 12px;border-radius:5px;font-size:13px;margin-bottom:12px;display:none}
 .hint{font-size:13px;color:var(--mu)}
@@ -96,7 +99,7 @@ table.t{font-size:13px}table.t th,table.t td{padding:6px 4px}
 .grid4{grid-template-columns:1fr 1fr}
 }
 </style></head><body>
-<header><h1>Mein Schmerzkalender</h1><p class="sub">Migräne dokumentieren, Verläufe erkennen, Daten mitnehmen · Version 1.1.0</p>
+<header><h1>Mein Schmerzkalender</h1><p class="sub">Migräne dokumentieren, Verläufe erkennen, Daten mitnehmen · Version 1.2.0</p>
 <nav class="tabs" role="tablist"><button role="tab" data-t="cal" aria-selected="true">Kalender</button><button role="tab" data-t="his" aria-selected="false">Historie</button><button role="tab" data-t="ana" aria-selected="false">Auswertung</button><button role="tab" data-t="med" aria-selected="false">Medikamente</button><button role="tab" data-t="dat" aria-selected="false">Import / Export</button><button role="tab" data-t="new" aria-selected="false">Neuerungen</button></nav></header>
 <main>
 <div class="remind" id="rm" role="status"><span id="rmt"></span><span><button class="b p" id="rmx">Jetzt exportieren</button> <button class="b" id="rmh">Heute ausblenden</button></span></div>
@@ -122,6 +125,11 @@ table.t{font-size:13px}table.t th,table.t td{padding:6px 4px}
  <div class="card"><div class="ch"><h3>Schlaf und Schmerz am Folgetag</h3><button class="b" data-pdf="sleep">Als PDF</button></div><div id="as"></div></div>
  <div class="card"><div class="ch"><h3>Auffällig lange Schmerzphasen</h3><button class="b" data-pdf="ph">Als PDF</button></div>
   <div class="bar mu">Phase ab Stärke <select id="pl"><option value="2">schwach</option><option value="3" selected>mittel</option><option value="4">stark</option><option value="5">sehr stark</option></select> und mindestens <input type="number" id="pn" value="6" min="2" max="48" style="width:70px"> Stunden</div><div id="ap"></div></div>
+
+ <div class="card" id="arzt"><div class="ch"><h3>Arztbesuch</h3><button class="b p" data-pdf="arzt">Als PDF</button></div>
+  <p class="hint">Überblick über die einzelnen Tage für ein Arztgespräch, eine Kalenderwoche pro Seite, dargestellt wie in der Erfassung. Die PDF-Seiten haben Querformat.</p>
+  <div class="bar mu">Von <input type="date" id="af" aria-label="Von"> bis <input type="date" id="at" aria-label="Bis"> <button class="b" data-ar="28">4 Wochen</button><button class="b" data-ar="90">3 Monate</button><button class="b" data-ar="0">Alle Einträge</button></div>
+  <div id="aw"></div></div>
 </section>
 
 <section id="med">
@@ -136,7 +144,7 @@ table.t{font-size:13px}table.t th,table.t td{padding:6px 4px}
  <div class="card"><h3>Importieren</h3><p class="hint">Datei wählen oder exportierten Text einfügen. Die Auswertung wird aus den importierten Tagen neu berechnet.</p>
  <div class="bar"><input type="file" id="fi" accept=".json,.txt,application/json"></div><textarea id="xi" placeholder="Exportierten JSON-Text hier einfügen"></textarea>
  <div class="bar" style="margin-top:8px"><select id="im"><option value="merge">Mit vorhandenen Daten zusammenführen</option><option value="replace">Vorhandene Daten ersetzen</option></select><button class="b p" id="doim">Importieren</button><span id="ims" class="mu"></span></div></div>
- <div class="card"><h3>Weitere Optionen</h3><div class="bar"><button class="b" id="demo">Beispieldaten laden</button><button class="b" id="clr">Alle Daten löschen</button></div><p class="hint" id="cf"></p><p class="hint" id="ps"></p></div>
+ <div class="card"><h3>Weitere Optionen</h3><div class="bar"><button class="b" id="demo">Beispieldaten laden (Juni bis heute)</button><button class="b" id="clr">Alle Daten löschen</button></div><p class="hint" id="cf"></p><p class="hint" id="ps"></p></div>
 </section>
 </main>
 <script>
@@ -257,7 +265,7 @@ function ana(){const a=analysis(),ks=Object.keys(S.days).length;
  for(let j=0;j<n;j++){const k=addD(iso(new Date()),j-n+1),d=S.days[k],s=d?st(d):null;
   if(s&&s.n){sv+=`<rect x="${j*bw+2}" y="${120-s.max*22}" width="${bw-4}" height="${s.max*22||2}" fill="${C[s.max]}" opacity=".45"><title>${fd(k)}: max. ${LV[s.max]}</title></rect><rect x="${j*bw+6}" y="${120-s.avg*22}" width="${bw-12}" height="${s.avg*22||1}" fill="${C[Math.round(s.avg)]}"/>`}
   if(j%5==0)sv+=`<text x="${j*bw+2}" y="140" font-size="10" fill="var(--mu)">${fd(k,{day:'2-digit',month:'2-digit'})}</text>`}
- $('#chart').innerHTML=sv+'</svg>'}
+ $('#chart').innerHTML=sv+'</svg>';arztView()}
 $('#pl').onchange=$('#pn').oninput=ana;
 
 /* Import / Export */
@@ -275,14 +283,22 @@ function imp(txt){const m=$('#ims');try{const o=JSON.parse(txt),src=o.days||o,ad
 $('#doim').onclick=()=>imp($('#xi').value);
 $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#xi').value=r.result;imp(r.result)};r.readAsText(f)};
 $('#clr').onclick=()=>{if(confirm('Wirklich alle Daten löschen?')){S={days:{}};save();head();hist()}};
-$('#demo').onclick=()=>{let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
- for(let j=60;j>0;j--){const k=addD(iso(new Date()),-j),d=norm({});
-  if(rnd()<.35){const st0=Math.floor(rnd()*10),len=3+Math.floor(rnd()*(rnd()<.2?12:6)),pk=3+Math.floor(rnd()*3),med=rnd()<.7?'Ibuprofen 400 mg':'',oth=rnd()<.5?'Ruhe im dunklen Raum':'';
-   for(let i=0;i<24;i++){if(i<st0)d.p[i]=0;else if(i<st0+len){const x=i-st0;d.p[i]=Math.max(1,Math.min(5,x<2?Math.round(pk*(x+1)/3):(med&&x>=3?Math.max(1,pk-2):pk)))}else d.p[i]=i<st0+len+2?1:0}
-   if(med)d.m[st0+1]=med;if(oth)d.o[st0+2]=oth}
-  else for(let i=0;i<24;i++)d.p[i]=rnd()<.15?1:0;
-  const sh=4+Math.floor(rnd()*5);for(let i=24-sh;i<24;i++)d.s[i]=1;S.days[k]=d}
- save();head();hist();$('#cf').textContent='60 Tage Beispieldaten geladen (zusätzlich zu Ihren Einträgen, ältere Beispielwerte werden überschrieben).'};
+$('#demo').onclick=()=>{let r=11;const rnd=()=>(r=(r*9301+49297)%233280)/233280,pick=a=>a[Math.floor(rnd()*a.length)],ri=(x,y)=>x+Math.floor(rnd()*(y-x+1));
+ const today=iso(new Date()),y=new Date().getFullYear(),from=y+'-06-01',MED=['Ibuprofen 400 mg','Sumatriptan 50 mg','Paracetamol 500 mg'],OTH=['Ruhe im dunklen Raum','Kühlen mit Kältekompresse','Spaziergang an der frischen Luft','Kaffee','Pfefferminzöl'],NOTE=['Stress bei der Arbeit','Wetterumschwung','Zu wenig getrunken','Aura vor Beginn','Übelkeit, Lichtempfindlichkeit','Nacken verspannt','Mahlzeit ausgelassen'];
+ MED.forEach(m=>{if(!meds().includes(m))meds().push(m)});let n=0,prevSleep=8;
+ for(let k=from;k<=today;k=addD(k,1)){const sleepH=Math.max(4,Math.min(9,Math.round(prevSleep*.3+7*.7+(rnd()-.5)*4)));
+  const cur_=S.days[k];if(cur_&&hasData(cur_)){prevSleep=sleepH;continue}
+  const d=norm({});for(let i=0;i<24;i++)d.p[i]=0;
+  const pr=.26+(prevSleep<7?.2:0)+(new Date(k+'T12:00').getMonth()==10?.05:0);
+  if(rnd()<pr){const st0=ri(1,13),long=rnd()<.14,len=long?ri(10,16):ri(3,8),pk=ri(3,5),end=Math.min(24,st0+len),m1=pk>=4?'Sumatriptan 50 mg':pick(['Ibuprofen 400 mg','Paracetamol 500 mg']),mi=Math.min(23,st0+ri(1,2)),works=rnd()<.78;
+   for(let i=st0;i<end;i++){const x=i-st0;let v=x<2?Math.max(1,Math.round(pk*(x+1)/3)):pk;if(i>=mi+2&&works)v=Math.max(1,v-2);if(i>=end-2)v=Math.max(1,Math.min(v,2));d.p[i]=Math.max(1,Math.min(5,v))}
+   if(end<24)d.p[end]=1;d.m[mi]=m1;
+   if(long||(!works&&rnd()<.6)){const i2=Math.min(23,mi+ri(4,6));d.m[i2]=rnd()<.5?[m1,'Paracetamol 500 mg'].filter((v,q,a)=>a.indexOf(v)==q):'Ibuprofen 400 mg'}
+   if(rnd()<.6)d.o[Math.min(23,st0+ri(1,3))]=pick(OTH);if(rnd()<.25)d.n=pick(NOTE)}
+  else if(rnd()<.35){const s0=ri(2,16),ln=ri(1,3),v=rnd()<.8?1:2;for(let i=s0;i<Math.min(24,s0+ln);i++)d.p[i]=v;if(v==2&&rnd()<.5)d.m[s0]='Paracetamol 500 mg'}
+  const nS=sleepH;for(let i=24-Math.min(nS,7);i<24;i++)d.s[i]=1;for(let i=0;i<nS-7;i++)d.s[i]=1;
+  S.days[k]=d;prevSleep=sleepH;n++}
+ save();head();hist();medView();$('#cf').textContent=n+' Tage Beispieldaten für Juni bis heute geladen. Tage, an denen Sie schon etwas eingetragen haben, blieben unverändert.'};
 
 /* Tabs */
 function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));
@@ -325,14 +341,100 @@ async function makePdf(keys){const {jsPDF}=await loadPdf(),doc=new jsPDF({unit:'
  y+=4;txt('Hinweis: Die Auswertungen zeigen Zusammenhänge im eigenen Verlauf und keinen Nachweis einer Wirkung. Bitte besprechen Sie sie mit Ihrer Ärztin oder Ihrem Arzt.',{c:MU,s:8});
  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MU);doc.text('Seite '+i+' von '+n,W-M,291,{align:'right'});doc.text('Mein Schmerzkalender',M,291)}
  return doc}
-const PDFN={kpi:'uebersicht',med:'medikamente',oth:'massnahmen',sleep:'schlaf',ph:'schmerzphasen',all:'auswertung'};
+const PDFN={arzt:'arztbesuch',kpi:'uebersicht',med:'medikamente',oth:'massnahmen',sleep:'schlaf',ph:'schmerzphasen',all:'auswertung'};
 async function pdfExport(k){const m=$('#pdfs');m.textContent='PDF wird erstellt …';
- try{const doc=await makePdf(k=='all'?['kpi','med','oth','sleep','ph']:[k]),name='schmerzkalender-'+PDFN[k]+'-'+iso(new Date())+'.pdf',r=await deliver(name,doc.output('blob'),'application/pdf');m.textContent=r=='saved'?'PDF gespeichert: '+name:'Download gestartet: '+name+'. Falls nichts passiert, öffnen Sie die Seite in Safari oder auf einem Computer.'}
+ try{let doc;if(k=='arzt'){const r=arztRange();if(!r.f||!r.t)throw new Error('range');doc=await makeArztPdf(r.f,r.t)}else doc=await makePdf(k=='all'?['kpi','med','oth','sleep','ph']:[k]);const name='schmerzkalender-'+PDFN[k]+'-'+iso(new Date())+'.pdf',r=await deliver(name,doc.output('blob'),'application/pdf');m.textContent=r=='saved'?'PDF gespeichert: '+name:'Download gestartet: '+name+'. Falls nichts passiert, öffnen Sie die Seite in Safari oder auf einem Computer.'}
  catch(e){m.textContent=e&&e.code==='declined'?'Speichern abgebrochen.':(e&&e.message&&e.message.startsWith('pdf')?'Die PDF-Bibliothek konnte nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung.':'PDF konnte nicht gespeichert werden.')}}
 $('#ana').addEventListener('click',e=>{const b=e.target.closest('[data-pdf]');if(b)pdfExport(b.dataset.pdf)});
 
+/* Auswertung Arztbesuch: eine Kalenderwoche pro Seite */
+const DN=['Mo','Di','Mi','Do','Fr','Sa','So'];
+function wkStart(k){return addD(k,-((pd(k).getDay()+6)%7))}
+function isoWeek(k){const d=pd(k);d.setDate(d.getDate()+3-((d.getDay()+6)%7));const y=d.getFullYear(),j=new Date(y,0,4);return{w:1+Math.round(((d-j)/864e5-3+((j.getDay()+6)%7))/7),y}}
+function arztRange(){let f=$('#af').value,t=$('#at').value;if(f&&t&&f>t)[f,t]=[t,f];return{f,t}}
+function hasData(d){return d&&(Object.keys(d.p).length||Object.keys(d.s).length||Object.keys(d.m).length||Object.keys(d.o).length||d.n)}
+function dayNotes(d){const o=[];const l=(pre,obj)=>Object.keys(obj).map(Number).sort((a,b)=>a-b).forEach(i=>o.push(pre+' '+H[i]+' Uhr: '+asList(obj[i]).join(', ')));l('Medikation',d.m);l('Maßnahme',d.o);if(d.n)o.push('Notiz: '+d.n);return o}
+function arztWeekHTML(ws,r){let h='<div class="sc"><table class="g wk"><tr><th class="l"></th>'+H.map(x=>'<th>'+x+'</th>').join('')+'</tr>';
+ for(let j=0;j<7;j++){const k=addD(ws,j),inr=k>=r.f&&k<=r.t,d=S.days[k]||norm({}),nt=dayNotes(d);
+  h+='<tr class="dh"><th colspan="25">'+DN[j]+' '+fd(k)+(inr?(hasData(S.days[k])?(nt.length?' &middot; <span class="mu">'+esc(nt.join(' | '))+'</span>':''):' &middot; <span class="mu">kein Eintrag</span>'):' &middot; <span class="mu">außerhalb des Zeitraums</span>')+'</th></tr>';
+  if(!inr)continue;
+  for(let l=5;l>=0;l--)h+='<tr><th class="l">'+LV[l]+'</th>'+H.map((_,i)=>d.p[i]===l?'<td class="on" style="background:'+C[l]+'"></td>':'<td></td>').join('')+'</tr>';
+  [['s','Schlaf'],['m','Medikation'],['o','Maßnahmen']].forEach(([t,n])=>{h+='<tr><th class="l">'+n+'</th>'+H.map((_,i)=>{const v=d[t][i];return v!==undefined?'<td class="on o2" title="'+(t=='s'?'Schlaf':esc(asList(v).join(', ')))+'">'+(t!='s'&&asList(v).length>1?asList(v).length:'')+'</td>':'<td></td>'}).join('')+'</tr>'})}
+ return h+'</table></div>'}
+function arztView(){const af=$('#af');if(!af)return;if(!af.value){$('#at').value=iso(new Date());af.value=addD(iso(new Date()),-27)}
+ const r=arztRange();if(!r.f||!r.t){$('#aw').innerHTML='<p class="mu">Bitte Zeitraum wählen.</p>';return}
+ const ws=[];for(let w=wkStart(r.f);w<=r.t;w=addD(w,7))ws.push(w);
+ const any=Object.keys(S.days).some(k=>k>=r.f&&k<=r.t&&hasData(S.days[k]));
+ $('#aw').innerHTML=(any?'':'<p class="mu">Im gewählten Zeitraum sind keine Einträge vorhanden.</p>')+ws.map((w,n)=>{const e=addD(w,6),iw=isoWeek(w);let ph=0;for(let j=0;j<7;j++){const k=addD(w,j);if(k>=r.f&&k<=r.t&&S.days[k]&&Object.values(S.days[k].p).some(v=>v>=1))ph++}
+  return '<details data-w="'+w+'"'+(n==ws.length-1?' open':'')+'><summary><b>KW '+iw.w+'</b> &middot; '+fd(w,{day:'2-digit',month:'2-digit'})+' bis '+fd(e)+' &middot; <span class="mu">'+ph+' Tage mit Schmerzen</span></summary><div class="wb"></div></details>'}).join('');
+ $('#aw').querySelectorAll('details').forEach(d=>{if(d.open)fillWeek(d)})}
+function fillWeek(d){const b=d.querySelector('.wb');if(!b.firstChild)b.innerHTML=arztWeekHTML(d.dataset.w,arztRange())}
+async function makeArztPdf(from,to){const {jsPDF}=await loadPdf(),doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=297,M=10,INK=[30,39,51],MU=[102,115,134],LN=[205,212,224],BAND=[222,229,239],NIGHT=[236,240,246],AC=[42,98,136],AC2=[111,176,220],GX=M+27,CWc=6.9,GW=24*CWc,TX=GX+GW+3,TW=W-M-TX,RH=2.1,BANDH=4.2,BH=BANDH+9*RH+1.4,NR=6,TR=2.4;
+ const weeks=[];for(let w=wkStart(from);w<=to;w=addD(w,7))weeks.push(w);
+ const WD=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+ const items=d=>{const o=[];[['m','Medikation'],['o','Maßnahme']].forEach(([t,a])=>Object.keys(d[t]).map(Number).forEach(i=>asList(d[t][i]).forEach(x=>o.push({i,uhr:H[i]+' Uhr',art:a,t,text:x}))));o.sort((a,b)=>a.i-b.i||(a.t<b.t?-1:1));if(d.n)o.push({i:99,uhr:'',art:'Notiz',t:'n',text:d.n});return o};
+ weeks.forEach((ws,wi)=>{if(wi)doc.addPage();const iw=isoWeek(ws),we=addD(ws,6);
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.setTextColor(...INK);doc.text('Kopfschmerztagebuch',M,M+5);
+  doc.setFontSize(11);doc.text('KW '+iw.w+'/'+iw.y+': '+fd(ws,{day:'2-digit',month:'2-digit'})+' bis '+fd(we),W-M,M+5,{align:'right'});
+  let ph=0,mx=-1,md=0;for(let j=0;j<7;j++){const k=addD(ws,j),d=S.days[k];if(k<from||k>to||!d)continue;const v=Object.values(d.p);ph+=v.filter(x=>x>=1).length;if(v.length)mx=Math.max(mx,...v);if(Object.keys(d.m).length)md++}
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MU);doc.text('Zeitraum: '+fd(from)+' bis '+fd(to)+'. Diese Woche: '+ph+' Stunden mit Schmerzen, höchste Stufe: '+(mx<0?'keine Angabe':LV[mx])+', Tage mit Medikation: '+md+'.',M,M+9.5);
+  let lx=M;doc.setFontSize(6.5);[[C[0],'kein Schmerz'],[C[1],'sehr schwach'],[C[2],'schwach'],[C[3],'mittel'],[C[4],'stark'],[C[5],'sehr stark'],['#2a6288','Schlaf, Medikation'],['#6fb0dc','Maßnahme']].forEach(([c,n])=>{doc.setFillColor(...rgb(c));doc.rect(lx,M+11.6,2.2,2.2,'F');doc.text(n,lx+3,M+13.4);lx+=doc.getTextWidth(n)+6});
+  doc.setFillColor(...NIGHT);doc.setDrawColor(...LN);doc.rect(lx,M+11.6,2.2,2.2,'FD');doc.text('Nacht (24 bis 5 Uhr)',lx+3,M+13.4);lx+=doc.getTextWidth('Nacht (24 bis 5 Uhr)')+6;
+  doc.setTextColor(...INK);doc.text('Ein Tag läuft von 6 Uhr bis 5 Uhr am Folgetag.',W-M,M+13.4,{align:'right'});
+  const y0=M+17.5;
+  for(let j=0;j<7;j++){const k=addD(ws,j),top=y0+j*BH,inr=k>=from&&k<=to,d=S.days[k]||norm({}),gy=top+BANDH,bh=BANDH+9*RH;
+   doc.setLineWidth(.3);doc.setDrawColor(150,160,178);doc.setFillColor(255,255,255);doc.rect(M,top,W-2*M,bh,'FD');
+   doc.setFillColor(...(inr?BAND:[240,240,240]));doc.rect(M,top,W-2*M,BANDH,'F');
+   doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(...(inr?INK:MU));doc.text(DN[j]+', '+fd(k,{day:'2-digit',month:'2-digit',year:'2-digit'}),M+1.5,top+3);
+   if(!inr){doc.setFont('helvetica','normal');doc.setFontSize(6.5);doc.setTextColor(...MU);doc.text('außerhalb des Zeitraums',GX+2,top+3);doc.setLineWidth(.3);doc.setDrawColor(150,160,178);doc.rect(M,top,W-2*M,bh,'S');continue}
+   doc.setFontSize(6);H.forEach((x,i)=>{doc.setFont('helvetica',i==0||i==23?'bold':'normal');doc.setTextColor(...(i==0||i==23?INK:MU));doc.text(String(x),GX+i*CWc+CWc/2,top+3,{align:'center'})});
+   doc.setFont('helvetica','bold');doc.setFontSize(6);doc.setTextColor(...INK);['Uhr','Art','Eintrag'].forEach((h,q)=>doc.text(h,TX+[0,11,29][q]+1,top+3));
+   const rows=['sehr stark','stark','mittel','schwach','sehr schwach','kein Schmerz','Schlaf','Medikation','Maßnahmen'];
+   doc.setFont('helvetica','normal');doc.setFontSize(5.5);doc.setTextColor(...MU);rows.forEach((n,r)=>doc.text(n,GX-1,gy+r*RH+RH*.72,{align:'right'}));
+   doc.setLineWidth(.1);doc.setDrawColor(...LN);
+   for(let r=0;r<9;r++)for(let i=0;i<24;i++){let f=null;if(r<6){if(d.p[i]===5-r)f=rgb(C[5-r])}else{const t=['s','m','o'][r-6];if(d[t][i]!==undefined)f=r==8?AC2:AC}
+    const x=GX+i*CWc,y=gy+r*RH;if(f){doc.setFillColor(...f);doc.rect(x,y,CWc,RH,'FD')}else if(i>=18){doc.setFillColor(...NIGHT);doc.rect(x,y,CWc,RH,'FD')}else doc.rect(x,y,CWc,RH,'S')}
+   doc.setFont('helvetica','bold');doc.setFontSize(5);doc.setTextColor(255,255,255);for(const i in d.m){const n=asList(d.m[i]).length;if(n>1)doc.text(String(n),GX+i*CWc+CWc/2,gy+7*RH+RH*.72,{align:'center'})}
+   doc.setLineWidth(.6);doc.setDrawColor(...INK);doc.line(GX,top+.6,GX,gy+9*RH-.1);doc.line(GX+GW,top+.6,GX+GW,gy+9*RH-.1);
+   doc.setLineWidth(.2);doc.setDrawColor(150,160,178);doc.line(TX-1.5,top+.6,TX-1.5,gy+9*RH-.1);
+   const it=items(d);doc.setFont('helvetica','normal');doc.setFontSize(6.2);
+   if(!hasData(S.days[k])||!it.length){doc.setTextColor(...MU);doc.text(hasData(S.days[k])?'keine Medikation oder Maßnahmen':'kein Eintrag',TX+1,gy+2.3)}
+   else{const lines=[];it.forEach((x,n)=>doc.splitTextToSize(x.text,TW-38).forEach((s,q)=>lines.push({x,n,first:q==0,s})));let show=lines,more=0;
+    if(lines.length>NR){const keep=lines.slice(0,NR-1),left=new Set(lines.slice(NR-1).map(l=>l.x));more=[...left].filter(x=>!keep.some(l=>l.x===x)).length||left.size;show=keep}
+    show.forEach((l,q)=>{const ry=gy+q*TR;if(l.n%2==0){doc.setFillColor(246,248,251);doc.rect(TX-1,ry,TW+1,TR,'F')}
+     if(l.first){doc.setLineWidth(.1);doc.setDrawColor(...LN);if(q)doc.line(TX-1,ry,W-M,ry);
+      doc.setTextColor(...INK);doc.setFont('helvetica','normal');doc.text(l.x.uhr,TX+1,ry+TR*.72);
+      if(l.x.t!='n'){doc.setFillColor(...(l.x.t=='m'?AC:AC2));doc.rect(TX+11+1,ry+TR*.25,1.5,1.5,'F')}
+      doc.setFont('helvetica',l.x.t=='n'?'bold':'normal');doc.text(l.x.art,TX+11+(l.x.t=='n'?1:3.2),ry+TR*.72);doc.setFont('helvetica','normal')}
+     doc.setTextColor(...INK);doc.text(l.s,TX+29,ry+TR*.72)});
+    if(more){doc.setTextColor(...MU);doc.setFont('helvetica','italic');doc.text('+ '+more+' weitere Einträge',TX+1,gy+(NR-1)*TR+TR*.72);doc.setFont('helvetica','normal')}}
+   {const cn=[0,0,0,0,0,0];Object.values(d.p).forEach(v=>cn[v]++);const parts=[5,4,3,2,1,0].filter(l=>cn[l]>0).map(l=>LV[l]+': '+cn[l]),sy=gy+NR*TR;
+    doc.setLineWidth(.1);doc.setDrawColor(...LN);doc.setFillColor(238,242,248);doc.rect(TX-1,sy,TW+1,9*RH-NR*TR,'F');doc.line(TX-1,sy,W-M,sy);
+    doc.setFont('helvetica','bold');doc.setFontSize(5.8);doc.setTextColor(...INK);
+    if(!parts.length)doc.text('Stunden: keine Schmerzwerte erfasst',TX+1,sy+1.7);
+    else{doc.text('Stunden:',TX+1,sy+1.7);let cx=TX+1+doc.getTextWidth('Stunden: ')+.5,ly=0;
+     [5,4,3,2,1,0].filter(l=>cn[l]>0).forEach(l=>{const s=LV[l]+': '+cn[l],w=2.3+doc.getTextWidth(s)+1.3;if(cx+w>W-M&&cx>TX+10){cx=TX+1;ly++}if(ly<2){doc.setFillColor(...rgb(C[l]));doc.setDrawColor(150,160,178);doc.setLineWidth(.1);doc.rect(cx,sy+.5+ly*2.0,1.7,1.7,'FD');doc.setTextColor(...INK);doc.text(s,cx+2.3,sy+1.7+ly*2.0)}cx+=w})}}
+  }
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MU);doc.text('Seite '+(wi+1)+' von '+weeks.length,W-M,205,{align:'right'});doc.text('Mein Schmerzkalender, erstellt am '+fd(iso(new Date())),M,205)});
+ return doc}
+$('#arzt').addEventListener('change',e=>{if(e.target.id=='af'||e.target.id=='at')arztView()});
+$('#arzt').addEventListener('click',e=>{const b=e.target.closest('[data-ar]');if(!b)return;const n=+b.dataset.ar,ks=Object.keys(S.days).filter(k=>hasData(S.days[k])).sort(),today=iso(new Date());
+ if(n){$('#at').value=today;$('#af').value=addD(today,-(n-1))}else if(ks.length){$('#af').value=ks[0];$('#at').value=ks[ks.length-1]>today?ks[ks.length-1]:today}arztView()});
+$('#aw').addEventListener('toggle',e=>{if(e.target.open)fillWeek(e.target)},true);
+
 /* Neuerungen / Patch Notes */
-const PATCH=[{v:'1.1.0',date:'2026-12-22',groups:[
+const PATCH=[{v:'1.2.0',date:'2026-12-22',groups:[
+ {t:'Auswertung',i:[
+  'Neue Auswertung „Arztbesuch“: Überblick über die einzelnen Tage für einen frei wählbaren Zeitraum, mit Schnellauswahl für 4 Wochen, 3 Monate und alle Einträge.',
+  'Pro Kalenderwoche eine Ansicht. Die Tage sind wie in der Erfassung dargestellt, mit Schmerzstärke, Schlaf, Medikation und Maßnahmen, dazu Medikamentennamen und Notizen.',
+  'Als PDF im Querformat herunterladbar, eine Kalenderwoche pro Seite.',
+  'Im PDF hat jeder Tag einen eigenen Kopf mit Stundenleiste. Beginn (6 Uhr) und Ende (5 Uhr am Folgetag) sind durch kräftige Linien markiert, die Nachtstunden grau hinterlegt.',
+  'Medikamente, Maßnahmen und Notizen stehen im PDF als Tabelle mit Uhrzeit, Art und Eintrag neben dem jeweiligen Tag.',
+  'Unter der Tabelle jedes Tages fasst eine Zeile die Stunden je Schmerzstärke zusammen, zum Beispiel „sehr stark: 3, mittel: 5, kein Schmerz: 7“, mit Farbfeldern der jeweiligen Schmerzstärke.',
+  'Der Titel der PDF-Seiten lautet jetzt „Kopfschmerztagebuch“.']},
+ {t:'Beispieldaten',i:[
+  'Die Beispieldaten reichen jetzt von Juni bis heute, mit Schmerzfreien Tagen, Attacken, mehreren Medikamenten, Maßnahmen, Schlaf und Notizen. Vorhandene Einträge bleiben unverändert.']}]},
+{v:'1.1.0',date:'2026-12-22',groups:[
  {t:'Eintragen im Kalender',i:[
   'Die Schmerzstärke wählen Sie über ein Auswahlmenü, das sich beim Klick oder Antippen einer Zelle öffnet.',
   'Das Menü hat einen roten Button „Eintrag entfernen“ mit Papierkorb-Symbol.',
