@@ -2,6 +2,8 @@
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mein Schmerzkalender</title>
+<meta name="claude:search" content="Deutschsprachiger Schmerzkalender als Tagesraster mit Schmerzstärke je Stunde, Schlaf, Medikation und Maßnahmen. Man trägt Werte per Auswahlmenü ein, sieht eine Historie und Auswertungen mit Diagrammen und Tabellen und kann Daten als Text exportieren und importieren. Helles, schlichtes Design in Blau und Weiß, auch für Handys geeignet. Ähnlich einem Kopfschmerztagebuch.">
+
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#f3f5f9;--sf:#fff;--tx:#1d2733;--mu:#667386;--ln:#d5dbe5;--ac:#2a6288;--ac2:#e3e8f0;--hd:#8d9cb8}
@@ -44,9 +46,12 @@ textarea{width:100%;min-height:70px;font-family:inherit}
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .k{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:12px}.k b{display:block;font-size:26px;color:var(--ac)}.k span{font-size:13px;color:var(--mu)}
 table.t{width:100%;border-collapse:collapse;font-size:14px}table.t th,table.t td{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.ch h3{margin:0 0 6px}
+.pnote h2{font-size:20px;margin:0}.pnote .d{color:var(--mu);font-size:13px;font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}.pnote h3{font-size:15px;margin:14px 0 4px}.pnote ul{margin:0;padding-left:20px}.pnote li{margin:3px 0}
 .good{color:#2f8f4e;font-weight:600}.bad{color:#c0392b;font-weight:600}
 .mu{color:var(--mu);font-size:13px}.warn{background:#fff3cd;color:#664d03;padding:8px 12px;border-radius:5px;font-size:13px;margin-bottom:12px;display:none}
 .hint{font-size:13px;color:var(--mu)}
+.remind{display:none;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--ac2);color:var(--tx);border:1px solid var(--ac);border-radius:6px;padding:10px 12px;margin-bottom:12px;font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;font-size:14px}
 table.g th.l{position:sticky;left:0;z-index:2}
 html{-webkit-text-size-adjust:100%}
 #pm{position:fixed;z-index:50;background:var(--sf);border:1px solid var(--ln);border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.28);padding:6px;min-width:200px;font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
@@ -56,6 +61,16 @@ html{-webkit-text-size-adjust:100%}
 #pm .dot{width:16px;height:16px;margin:0}
 #pm .tx{padding:6px 10px 10px;font-size:16px;max-width:min(300px,80vw);overflow-wrap:anywhere;white-space:pre-wrap}
 #pm input{width:100%;min-width:230px;font-size:16px}
+#pm{max-width:min(320px,calc(100vw - 16px))}
+#pm .rw{display:flex;gap:6px;align-items:center}
+#pm .rm{width:40px;min-height:40px;flex:none;justify-content:center;padding:0;background:#c0392b;border:1px solid #c0392b;border-radius:5px;cursor:pointer}
+#pm .rm:hover{background:#a5301f}
+#pm .rm::before{content:"";width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v7M14 10v7'/%3E%3C/svg%3E") center/contain no-repeat}
+#pm select{flex:1;min-width:190px;font-size:16px;min-height:40px}
+#pm a{color:var(--ac)}
+#pm .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 6px 6px;max-width:min(300px,80vw)}
+#pm .chip{width:auto;min-height:36px;border:1px solid var(--ln);font-size:14px;padding:0 10px}
+#pm .add{justify-content:center;border:1px dashed var(--ac);color:var(--ac);margin:2px 4px 6px;width:calc(100% - 8px)}
 #pm .pb{display:flex;gap:6px;padding:0 4px 4px}
 #pm .pb button{justify-content:center;border:1px solid var(--ln)}
 #pm .pb button[data-s]{background:var(--ac);color:#fff;border-color:var(--ac)}
@@ -81,36 +96,43 @@ table.t{font-size:13px}table.t th,table.t td{padding:6px 4px}
 .grid4{grid-template-columns:1fr 1fr}
 }
 </style></head><body>
-<header><h1>Mein Schmerzkalender</h1><p class="sub">Migräne dokumentieren, Verläufe erkennen, Daten mitnehmen</p>
-<nav class="tabs" role="tablist"><button role="tab" data-t="cal" aria-selected="true">Kalender</button><button role="tab" data-t="his" aria-selected="false">Historie</button><button role="tab" data-t="ana" aria-selected="false">Auswertung</button><button role="tab" data-t="dat" aria-selected="false">Import / Export</button></nav></header>
+<header><h1>Mein Schmerzkalender</h1><p class="sub">Migräne dokumentieren, Verläufe erkennen, Daten mitnehmen · Version 1.1.0</p>
+<nav class="tabs" role="tablist"><button role="tab" data-t="cal" aria-selected="true">Kalender</button><button role="tab" data-t="his" aria-selected="false">Historie</button><button role="tab" data-t="ana" aria-selected="false">Auswertung</button><button role="tab" data-t="med" aria-selected="false">Medikamente</button><button role="tab" data-t="dat" aria-selected="false">Import / Export</button><button role="tab" data-t="new" aria-selected="false">Neuerungen</button></nav></header>
 <main>
+<div class="remind" id="rm" role="status"><span id="rmt"></span><span><button class="b p" id="rmx">Jetzt exportieren</button> <button class="b" id="rmh">Heute ausblenden</button></span></div>
 <div class="warn" id="warn">Speichern im Browser ist nicht verfügbar. Bitte exportieren Sie Ihre Daten regelmäßig unter „Import / Export“.</div>
 
 <section id="cal" class="on">
  <div class="bar"><button class="b" id="prev" aria-label="Vortag">‹</button><div class="date" id="dl"></div><button class="b" id="next" aria-label="Folgetag">›</button><input type="date" id="dp"><button class="b" id="today">Heute</button></div>
  <div class="card"><div class="sc" id="grid"></div>
  <div class="leg" id="leg"></div>
- <div class="row"><label>Medikament für die nächste Markierung<input id="mname" list="ml" placeholder="z. B. Ibuprofen 400 mg"></label><label>Andere Maßnahme für die nächste Markierung<input id="oname" list="ol" placeholder="z. B. Ruhe, Kälte, Spaziergang"></label></div>
  <datalist id="ml"></datalist><datalist id="ol"></datalist>
- <p class="hint">Schmerzstärke: Feld anklicken oder antippen und im Menü die Stärke wählen. Doppelklick oder doppeltes Antippen entfernt einen Eintrag (auch bei Schlaf, Medikation und Maßnahmen). Auf dem Handy können Sie den Kalender seitlich wischen, ohne etwas einzutragen. Die Spalten laufen wie im Papierkalender von 6 Uhr bis 5 Uhr des Folgetags.</p></div>
+ <p class="hint">Schmerzstärke: Feld anklicken oder antippen und im Menü die Stärke wählen. Bei Medikation und Andere Maßnahmen öffnet ein Klick ein Menü zum Eintragen. Doppelklick oder doppeltes Antippen entfernt einen Eintrag. Auf dem Handy können Sie den Kalender seitlich wischen, ohne etwas einzutragen. Die Spalten laufen wie im Papierkalender von 6 Uhr bis 5 Uhr des Folgetags.</p></div>
  <div class="card"><label class="hint" for="note">Notizen zum Tag (Auslöser, Aura, Besonderheiten)</label><textarea id="note"></textarea></div>
 </section>
 
 <section id="his"><div class="card" id="hl"></div></section>
 
 <section id="ana">
+ <div class="ch" style="margin-bottom:10px"><span class="mu" id="pdfs" role="status"></span><button class="b p" data-pdf="all">Alle Auswertungen als PDF</button></div>
  <div class="grid4" id="sum"></div>
- <div class="card"><h3>Verlauf der letzten 30 Tage</h3><div class="sc" id="chart"></div><div class="mu">Hell: stärkster Schmerz des Tages · Dunkel: durchschnittlicher Schmerz</div></div>
- <div class="card"><h3>Medikamente: Schmerz vorher und nachher</h3><div id="am"></div></div>
- <div class="card"><h3>Andere Maßnahmen: Schmerz vorher und nachher</h3><div id="ao"></div></div>
- <div class="card"><h3>Schlaf und Schmerz am Folgetag</h3><div id="as"></div></div>
- <div class="card"><h3>Auffällig lange Schmerzphasen</h3>
+ <div class="card"><div class="ch"><h3>Verlauf der letzten 30 Tage</h3><button class="b" data-pdf="kpi">Überblick als PDF</button></div><div class="sc" id="chart"></div><div class="mu">Hell: stärkster Schmerz des Tages · Dunkel: durchschnittlicher Schmerz</div></div>
+ <div class="card"><div class="ch"><h3>Medikamente: Schmerz vorher und nachher</h3><button class="b" data-pdf="med">Als PDF</button></div><div id="am"></div></div>
+ <div class="card"><div class="ch"><h3>Andere Maßnahmen: Schmerz vorher und nachher</h3><button class="b" data-pdf="oth">Als PDF</button></div><div id="ao"></div></div>
+ <div class="card"><div class="ch"><h3>Schlaf und Schmerz am Folgetag</h3><button class="b" data-pdf="sleep">Als PDF</button></div><div id="as"></div></div>
+ <div class="card"><div class="ch"><h3>Auffällig lange Schmerzphasen</h3><button class="b" data-pdf="ph">Als PDF</button></div>
   <div class="bar mu">Phase ab Stärke <select id="pl"><option value="2">schwach</option><option value="3" selected>mittel</option><option value="4">stark</option><option value="5">sehr stark</option></select> und mindestens <input type="number" id="pn" value="6" min="2" max="48" style="width:70px"> Stunden</div><div id="ap"></div></div>
 </section>
 
+<section id="med">
+ <div class="card"><h3>Meine Medikamente</h3><p class="hint">Erfassen Sie Ihre Medikamente einmalig. Im Kalender wählen Sie sie dann in der Zeile Medikation aus einer Liste aus. Tragen Sie bei Bedarf Wirkstoff und Dosis mit ein, zum Beispiel „Ibuprofen 400 mg“.</p>
+ <div class="bar"><input id="medin" maxlength="80" placeholder="z. B. Ibuprofen 400 mg" aria-label="Neues Medikament" style="flex:1;min-width:200px"><button class="b p" id="medadd">Hinzufügen</button></div>
+ <div id="medl"></div></div>
+</section>
+<section id="new"><div id="pn2"></div></section>
 <section id="dat">
  <div class="card"><h3>Exportieren</h3><p class="hint">Enthält alle erfassten Tage und die aktuelle Auswertung (JSON). Kopieren Sie den Text und speichern Sie ihn in einer Datei, z. B. in Ihren Notizen oder per E-Mail an sich selbst.</p>
- <div class="bar"><button class="b p" id="ex">Export erstellen</button><button class="b" id="cp">In Zwischenablage kopieren</button></div><textarea id="xo" style="min-height:120px" readonly></textarea></div>
+ <div class="bar"><button class="b p" id="ex">Export erstellen</button><button class="b p" id="dl2">Als Datei speichern</button><button class="b" id="cp">In Zwischenablage kopieren</button></div><p class="hint" id="dls"></p><textarea id="xo" style="min-height:120px" readonly></textarea></div>
  <div class="card"><h3>Importieren</h3><p class="hint">Datei wählen oder exportierten Text einfügen. Die Auswertung wird aus den importierten Tagen neu berechnet.</p>
  <div class="bar"><input type="file" id="fi" accept=".json,.txt,application/json"></div><textarea id="xi" placeholder="Exportierten JSON-Text hier einfügen"></textarea>
  <div class="bar" style="margin-top:8px"><select id="im"><option value="merge">Mit vorhandenen Daten zusammenführen</option><option value="replace">Vorhandene Daten ersetzen</option></select><button class="b p" id="doim">Importieren</button><span id="ims" class="mu"></span></div></div>
@@ -134,6 +156,9 @@ function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.days)S=o}}catch(e){memOnly=true;$('#warn').style.display='block'}}
 function save(){for(const k in S.days){const d=S.days[k];if(!Object.keys(d.p).length&&!Object.keys(d.s).length&&!Object.keys(d.m).length&&!Object.keys(d.o).length&&!d.n)delete S.days[k]}
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){memOnly=true;$('#warn').style.display='block'}}
+const asList=v=>v===undefined?[]:Array.isArray(v)?v:[v];
+const packList=a=>a.length==1?a[0]:a;
+function meds(){return S.meds||(S.meds=[])}
 function ens(k){return S.days[k]||(S.days[k]={p:{},s:{},m:{},o:{},n:''})}
 function norm(d){return{p:d.p||{},s:d.s||{},m:d.m||{},o:d.o||{},n:d.n||''}}
 
@@ -143,15 +168,11 @@ function grid(){const d=S.days[cur]||norm({});
  for(let l=5;l>=0;l--){h+='<tr><th class="l">'+LV[l]+'</th>'+H.map((_,i)=>d.p[i]===l?`<td data-t="p" data-l="${l}" data-i="${i}" class="on" style="background:${C[l]}"></td>`:`<td data-t="p" data-l="${l}" data-i="${i}"></td>`).join('')+'</tr>'}
  h+='<tr class="gap"><th></th><td colspan="24"></td></tr>';
  [['s','Schlaf'],['m','Medikation'],['o','Andere Maßnahmen']].forEach(([t,n])=>{
-  h+='<tr><th class="l">'+n+'</th>'+H.map((_,i)=>{const v=d[t][i];return v!==undefined?`<td data-t="${t}" data-i="${i}" class="on o2" title="${t=='s'?'Schlaf':esc(v)}">${t=='s'?'':esc(v).slice(0,3)}</td>`:`<td data-t="${t}" data-i="${i}"></td>`}).join('')+'</tr>'});
+  h+='<tr><th class="l">'+n+'</th>'+H.map((_,i)=>{const v=d[t][i];return v!==undefined?`<td data-t="${t}" data-i="${i}" class="on o2" title="${t=='s'?'Schlaf':esc(asList(v).join(', '))}">${t=='s'?'':(asList(v).length>1?asList(v).length+'×':esc(asList(v)[0]).slice(0,3))}</td>`:`<td data-t="${t}" data-i="${i}"></td>`}).join('')+'</tr>'});
  $('#grid').innerHTML=h+'</table>';
- const names=t=>[...new Set(Object.values(S.days).flatMap(x=>Object.values(x[t])))].sort();
+ const names=t=>[...new Set(Object.values(S.days).flatMap(x=>Object.values(x[t]).flatMap(asList)))].sort();
  $('#ml').innerHTML=names('m').map(n=>`<option value="${esc(n)}">`).join('');$('#ol').innerHTML=names('o').map(n=>`<option value="${esc(n)}">`).join('')}
 function head(){$('#dl').textContent=fd(cur,{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('#dp').value=cur;$('#note').value=(S.days[cur]||{}).n||'';grid()}
-function apply(td,first){const t=td.dataset.t,i=+td.dataset.i,d=ens(cur);
- if(t=='p'){const l=+td.dataset.l;if(first)mode=d.p[i]===l?'clr':'set';if(mode=='set')d.p[i]=l;else if(d.p[i]===l)delete d.p[i]}
- else{if(first)mode=d[t][i]!==undefined?'clr':'set';if(mode=='set')d[t][i]=t=='s'?1:($('#'+t+'name').value.trim()||(t=='m'?'Medikament':'Maßnahme'));else delete d[t][i]}
- save();grid()}
 let mouseDown=false;
 
 /* Touch: nur ein echtes Antippen (click) setzt einen Eintrag, Wischen scrollt */
@@ -159,15 +180,27 @@ let lastTap={k:'',t:0};
 function setV(t,i,l){const d=ens(cur);if(t=='p')d.p[i]=l;else d[t][i]=t=='s'?1:($('#'+t+'name').value.trim()||(t=='m'?'Medikament':'Maßnahme'));save();grid()}
 function delV(t,i){const d=S.days[cur];if(!d)return;delete d[t][i];save();grid()}
 function closeMenu(){const m=$('#pm');if(m)m.remove()}
-function openInfo(td,t,i){closeMenu();const v=(S.days[cur]||{})[t]?.[i];if(v===undefined)return;const m=document.createElement('div');m.id='pm';m.setAttribute('role','dialog');
- m.innerHTML='<div class="mt">'+(t=='m'?'Medikation':'Andere Maßnahme')+', '+H[i]+' Uhr</div><div class="tx"><input id="pmi" maxlength="120" aria-label="Eintrag bearbeiten" list="'+(t=='m'?'ml':'ol')+'" value="'+esc(v)+'"></div><div class="pb"><button type="button" data-s="1">Speichern</button><button type="button" data-x="1">Entfernen</button></div><div class="mt">Doppelt tippen im Feld entfernt den Eintrag</div>';
- document.body.appendChild(m);const r=td.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
- let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);
- m.style.left=x+'px';m.style.top=y+'px';
- const inp=m.querySelector('#pmi'),sv=()=>{const nv=inp.value.trim();if(nv){ens(cur)[t][i]=nv;save();grid()}closeMenu()};
- m.onclick=e=>{if(e.target.closest('button[data-x]')){delV(t,i);closeMenu()}else if(e.target.closest('button[data-s]'))sv()};
- inp.onkeydown=e=>{if(e.key==='Enter')sv()};
- if(matchMedia('(pointer:fine)').matches){inp.focus();inp.select()}}
+function openInfo(td,t,i){closeMenu();const v=(S.days[cur]||{})[t]?.[i],has=v!==undefined,vals=has?asList(v):[''],multi=t=='m';const m=document.createElement('div');m.id='pm';m.setAttribute('role','dialog');
+ const cnt={};Object.values(S.days).forEach(dd=>Object.values(dd[t]).flatMap(asList).forEach(n=>cnt[n]=(cnt[n]||0)+1));const sug=multi?[]:Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b)).slice(0,8);
+ const medRow=x=>{const o=meds().slice();if(x&&!o.includes(x))o.push(x);return '<div class="tx rw"><select class="pmi" aria-label="Medikament wählen"><option value="">Medikament wählen …</option>'+o.map(n=>'<option value="'+esc(n)+'"'+(n===x?' selected':'')+'>'+esc(n)+'</option>').join('')+'<option value="__new">Anderes Medikament …</option></select><button type="button" class="rm" data-r="1" aria-label="Dieses Medikament entfernen" title="Dieses Medikament entfernen"></button></div>'};
+ const txtRow=x=>'<div class="tx"><input class="pmi" maxlength="120" aria-label="Eintrag bearbeiten" list="ol" value="'+esc(x)+'"></div>';
+ const row=multi?medRow:txtRow;
+ m.innerHTML='<div class="mt">'+(multi?'Medikation':'Andere Maßnahme')+', '+H[i]+' Uhr</div><div id="pmr">'+vals.map(row).join('')+'</div>'+(multi?'<button type="button" class="add" data-a="1">+ Weiteres Medikament hinzufügen</button>'+(meds().length?'':'<div class="mt">Noch keine Medikamente gespeichert. <a href="#" data-go="med">Jetzt erfassen</a></div>'):'')+(sug.length?'<div class="mt">Zuletzt verwendet</div><div class="chips">'+sug.map(n=>'<button type="button" class="chip" data-n="'+esc(n)+'">'+esc(n)+'</button>').join('')+'</div>':'')+'<div class="pb"><button type="button" data-s="1">Speichern</button>'+(has?'<button type="button" data-x="1">'+(multi?'Alle entfernen':'Entfernen')+'</button>':'')+'</div><div class="mt">'+(multi?'Medikamente verwalten Sie im Tab „Medikamente“.':'Name eintippen oder oben auswählen.')+' Leere Felder werden ignoriert.</div>';
+ document.body.appendChild(m);
+ const place=()=>{const r=(document.querySelector('td[data-t="'+t+'"][data-i="'+i+'"]')||td).getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);m.style.left=x+'px';m.style.top=y+'px'};place();
+ const addRow=()=>{const d=document.createElement('div');d.innerHTML=row('');$('#pmr').appendChild(d.firstChild);place();const n=m.querySelectorAll('.pmi');return n[n.length-1]};
+ const sv=()=>{const a=[...new Set([...m.querySelectorAll('.pmi')].map(x=>x.value.trim()).filter(x=>x&&x!=='__new'))];if(a.length){ens(cur)[t][i]=packList(a);save();grid()}closeMenu()};
+ m.onclick=e=>{if(e.target.closest('a[data-go]')){e.preventDefault();closeMenu();tab('med')}
+  else if(e.target.closest('button[data-r]')){const rw=e.target.closest('.rw'),rows=m.querySelectorAll('.rw');
+   if(rows.length>1)rw.remove();else{if(has){delV(t,i);closeMenu();return}rw.querySelector('.pmi').value=''}
+   if(has){const a=[...new Set([...m.querySelectorAll('.pmi')].map(x=>x.value.trim()).filter(x=>x&&x!=='__new'))];if(a.length){ens(cur)[t][i]=packList(a);save();grid()}else{delV(t,i);closeMenu();return}}
+   place()}
+  else if(e.target.closest('button[data-x]')){delV(t,i);closeMenu()}else if(e.target.closest('button[data-s]'))sv();
+  else if(e.target.closest('button[data-n]')){const nm=e.target.closest('button[data-n]').dataset.n,ins=[...m.querySelectorAll('.pmi')];let f=ins.find(x=>!x.value.trim())||ins[ins.length-1];f.value=nm;sv()}
+  else if(e.target.closest('button[data-a]'))addRow().focus()};
+ m.onchange=e=>{const s=e.target;if(s.tagName==='SELECT'&&s.value==='__new'){const inp=document.createElement('input');inp.className='pmi';inp.maxLength=120;inp.placeholder='Name des Medikaments';inp.setAttribute('aria-label','Anderes Medikament');s.replaceWith(inp);place();inp.focus()}};
+ m.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')sv()};
+ const f=m.querySelector('.pmi');if(matchMedia('(pointer:fine)').matches){f.focus();if(f.select)f.select()}}
 function openMenu(td){closeMenu();const i=+td.dataset.i,cv=(S.days[cur]||{p:{}}).p[i],m=document.createElement('div');m.id='pm';m.setAttribute('role','menu');
  m.innerHTML='<div class="mt">'+H[i]+' Uhr: Schmerzstärke</div>'+[5,4,3,2,1,0].map(l=>`<button type="button" role="menuitem" data-l="${l}"${cv===l?' class="cur"':''}><i class="dot" style="background:${C[l]}"></i>${LV[l]}</button>`).join('')+(cv!==undefined?'<button type="button" role="menuitem" data-x="1">Eintrag entfernen</button>':'')+'<div class="mt">Doppelt tippen im Feld entfernt den Eintrag</div>';
  document.body.appendChild(m);const r=td.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
@@ -176,9 +209,9 @@ function openMenu(td){closeMenu();const i=+td.dataset.i,cv=(S.days[cur]||{p:{}})
  m.onclick=e=>{const b=e.target.closest('button[data-l]');if(b){setV('p',i,+b.dataset.l);closeMenu()}else if(e.target.closest('button[data-x]')){delV('p',i);closeMenu()}}}
 $('#grid').addEventListener('click',e=>{const td=e.target.closest('td[data-t]');if(!td)return;const t=td.dataset.t,i=+td.dataset.i,k=t+i,now=Date.now();
  if(lastTap.k===k&&now-lastTap.t<400){lastTap={k:'',t:0};closeMenu();delV(t,i);return}
- lastTap={k,t:now};if(t=='p')openMenu(td);else if(t!='s'&&(S.days[cur]||{})[t]?.[i]!==undefined)openInfo(td,t,i);else setV(t,i)});
+ lastTap={k,t:now};if(t=='p')openMenu(td);else if(t!='s')openInfo(td,t,i);else setV(t,i)});
 document.addEventListener('scroll',()=>{const m=$('#pm');if(m&&m.contains(document.activeElement))return;closeMenu()},true);
-document.addEventListener('click',e=>{if(!e.target.closest('#pm')&&!e.target.closest('#grid'))closeMenu()});
+document.addEventListener('click',e=>{const pth=e.composedPath(),pm=document.getElementById('pm'),gr=document.getElementById('grid');if(!(pm&&pth.includes(pm))&&!pth.includes(gr))closeMenu()});
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
 
 
@@ -190,15 +223,15 @@ $('#leg').innerHTML=LV.map((n,i)=>`<span><i class="dot" style="background:${C[i]
 /* Historie */
 function st(d){const v=Object.values(d.p);return{n:v.length,max:v.length?Math.max(...v):null,avg:avg(v),h:v.filter(x=>x>=1).length}}
 function hist(){const ks=Object.keys(S.days).sort().reverse();
- $('#hl').innerHTML=ks.length?'<h3>Erfasste Tage ('+ks.length+')</h3>'+ks.map(k=>{const d=S.days[k],s=st(d),ms=[...new Set([...Object.values(d.m),...Object.values(d.o)])];
+ $('#hl').innerHTML=ks.length?'<h3>Erfasste Tage ('+ks.length+')</h3>'+ks.map(k=>{const d=S.days[k],s=st(d),ms=[...new Set([...Object.values(d.m).flatMap(asList),...Object.values(d.o).flatMap(asList)])];
   return `<div class="hist" data-k="${k}" tabindex="0"><b>${fd(k,{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}</b><div class="spark">${H.map((_,i)=>`<i style="${d.p[i]!==undefined?'background:'+C[d.p[i]]:''}"></i>`).join('')}</div><span class="mu">${s.n?'max. '+LV[s.max]+', Ø '+fm(s.avg):'ohne Schmerzwerte'}</span><button class="b" data-del="${k}" aria-label="Tag löschen">Löschen</button><span class="mu" style="grid-column:1/-1">${ms.length?esc(ms.join(', ')):''}${d.n?' · Notiz: '+esc(d.n.slice(0,80)):''}</span></div>`}).join(''):'<p>Noch keine Einträge. Tragen Sie im Kalender Ihren ersten Tag ein oder laden Sie Beispieldaten unter „Import / Export“.</p>'}
 $('#hl').onclick=e=>{const dl=e.target.closest('[data-del]');if(dl){if(confirm('Diesen Tag löschen?')){delete S.days[dl.dataset.del];save();hist()}return}
  const r=e.target.closest('.hist');if(r){cur=r.dataset.k;tab('cal')}};
 
 /* Auswertung */
-function effect(t){const g={};for(const k in S.days){const d=S.days[k];for(const i0 in d[t]){const i=+i0,nm=d[t][i0];
+function effect(t){const g={};for(const k in S.days){const d=S.days[k];for(const i0 in d[t]){const i=+i0;for(const nm of asList(d[t][i0])){
   const b=[i-1,i].map(x=>d.p[x]).filter(x=>x!==undefined),a=[i+2,i+3].map(x=>d.p[x]).filter(x=>x!==undefined);
-  if(b.length&&a.length){(g[nm]=g[nm]||{n:0,b:[],a:[]});g[nm].n++;g[nm].b.push(avg(b));g[nm].a.push(avg(a))}}}
+  if(b.length&&a.length){(g[nm]=g[nm]||{n:0,b:[],a:[]});g[nm].n++;g[nm].b.push(avg(b));g[nm].a.push(avg(a))}}}}
  return Object.entries(g).map(([n,v])=>({name:n,n:v.n,before:avg(v.b),after:avg(v.a),delta:avg(v.a)-avg(v.b)})).sort((x,y)=>x.delta-y.delta)}
 function sleepEff(){const A=[],B=[];for(const k in S.days){const sl=Object.keys(S.days[k].s).length,nx=S.days[addD(k,1)];if(!sl||!nx)continue;const a=avg(Object.values(nx.p));if(a==null)continue;(sl>=7?A:B).push(a)}
  return{ge7:{n:A.length,avg:avg(A)},lt7:{n:B.length,avg:avg(B)}}}
@@ -228,12 +261,16 @@ function ana(){const a=analysis(),ks=Object.keys(S.days).length;
 $('#pl').onchange=$('#pn').oninput=ana;
 
 /* Import / Export */
-function exp(){return JSON.stringify({format:'schmerzkalender',version:1,exportiert:new Date().toISOString(),days:S.days,auswertung:analysis()},null,1)}
+function exp(){S.lastExport=Date.now();save();remind();return JSON.stringify({format:'schmerzkalender',version:1,exportiert:new Date().toISOString(),days:S.days,medikamente:meds(),auswertung:analysis()},null,1)}
 $('#ex').onclick=()=>{$('#xo').value=exp()};
+async function saveFile(){const prev=S.lastExport,txt=exp(),name='schmerzkalender-'+iso(new Date())+'.json',m=$('#dls');$('#xo').value=txt;m.textContent='';
+ try{const r=await deliver(name,txt,'application/json');m.textContent=r=='saved'?'Datei gespeichert: '+name:'Download gestartet: '+name+'. Falls nichts passiert, nutzen Sie „In Zwischenablage kopieren“.'}
+ catch(e){S.lastExport=prev;save();remind();m.textContent=e&&e.code==='declined'?'Speichern abgebrochen.':'Datei konnte nicht gespeichert werden. Bitte nutzen Sie „In Zwischenablage kopieren“.'}}
+$('#dl2').onclick=saveFile;
 $('#cp').onclick=async()=>{$('#xo').value=exp();try{await navigator.clipboard.writeText($('#xo').value);$('#cp').textContent='Kopiert'}catch(e){$('#xo').select();$('#cp').textContent='Bitte manuell kopieren (Strg+C)'}setTimeout(()=>$('#cp').textContent='In Zwischenablage kopieren',2500)};
 function imp(txt){const m=$('#ims');try{const o=JSON.parse(txt),src=o.days||o,add={};let c=0;
   for(const k in src){if(/^\d{4}-\d\d-\d\d$/.test(k)&&src[k]&&typeof src[k]=='object'){add[k]=norm(src[k]);c++}}
-  if(!c)throw 0;if($('#im').value=='replace')S.days={};Object.assign(S.days,add);save();m.textContent=c+' Tage importiert.';head();hist()}
+  if(!c)throw 0;if($('#im').value=='replace')S.days={};Object.assign(S.days,add);if(Array.isArray(o.medikamente)){const nm=o.medikamente.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.trim());S.meds=$('#im').value=='replace'?[...new Set(nm)]:[...new Set([...meds(),...nm])]}Object.values(add).forEach(d=>Object.values(d.m).flatMap(asList).forEach(n=>{if(!meds().includes(n))meds().push(n)}));save();m.textContent=c+' Tage importiert.';head();hist()}
  catch(e){m.textContent='Import nicht möglich: Das Format wurde nicht erkannt.'}}
 $('#doim').onclick=()=>imp($('#xi').value);
 $('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#xi').value=r.result;imp(r.result)};r.readAsText(f)};
@@ -249,10 +286,89 @@ $('#demo').onclick=()=>{let r=7;const rnd=()=>(r=(r*9301+49297)%233280)/233280;
 
 /* Tabs */
 function tab(t){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));
- document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==t));if(t=='cal')head();if(t=='his')hist();if(t=='ana')ana()}
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==t));if(t=='cal')head();if(t=='his')hist();if(t=='ana')ana();if(t=='med')medView();if(t=='new')patchView()}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
 async function persist(){const p=$('#ps');try{if(!navigator.storage||!navigator.storage.persist){p.textContent='Dauerhafter Speicher: wird von diesem Browser nicht unterstützt. Bitte regelmäßig exportieren.';return}
  const ok=(await navigator.storage.persisted())||(await navigator.storage.persist());
  p.textContent=ok?'Dauerhafter Speicher: vom Browser zugesagt.':'Dauerhafter Speicher: vom Browser nicht zugesagt. Bitte regelmäßig exportieren.'}catch(e){p.textContent='Dauerhafter Speicher: Status nicht ermittelbar. Bitte regelmäßig exportieren.'}}
-load();head();persist();addEventListener('pointerdown',persist,{once:true});
+/* PDF-Auswertung */
+let jsPdfP=null;
+function loadPdf(){if(window.jspdf)return Promise.resolve(window.jspdf);
+ return jsPdfP||(jsPdfP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>window.jspdf?res(window.jspdf):rej(new Error('pdf'));s.onerror=()=>{jsPdfP=null;rej(new Error('pdf-load'))};document.head.appendChild(s)}))}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),lighten=(h,f)=>rgb(h).map(v=>Math.round(v+(255-v)*f));
+async function deliver(name,data,mime){const d=window.claude&&await window.claude.use('downloads');
+ if(d){await d.save({filename:name,data});return 'saved'}
+ const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);return 'started'}
+async function makePdf(keys){const {jsPDF}=await loadPdf(),doc=new jsPDF({unit:'mm',format:'a4'}),W=210,M=15,CW=W-2*M,B=280,INK=[30,39,51],MU=[102,115,134];let y=M;
+ const need=h=>{if(y+h>B){doc.addPage();y=M}};
+ const txt=(s,o={})=>{const sz=o.s||10;doc.setFont('helvetica',o.b?'bold':'normal');doc.setFontSize(sz);doc.setTextColor(...(o.c||INK));const ls=doc.splitTextToSize(String(s),CW),lh=sz*.44;need(ls.length*lh+(o.g==null?1.5:o.g));doc.text(ls,M,y+sz*.3528);y+=ls.length*lh+(o.g==null?1.5:o.g)};
+ const h2=s=>{need(14);y+=3;txt(s,{b:1,s:13,g:2})};
+ const table=(hd,rows,w)=>{const ws=w.map(x=>x*CW),row=(cells,head,col)=>{doc.setFont('helvetica',head?'bold':'normal');doc.setFontSize(9);const wr=cells.map((c,i)=>doc.splitTextToSize(String(c),ws[i]-3)),h=Math.max(...wr.map(a=>a.length))*4+2.5;need(h);if(head){doc.setFillColor(227,232,240);doc.rect(M,y,CW,h,'F')}let x=M;wr.forEach((a,i)=>{doc.setTextColor(...((col&&col[i])||INK));doc.text(a,x+1.5,y+4);x+=ws[i]});doc.setDrawColor(213,219,229);doc.line(M,y+h,M+CW,y+h);y+=h};row(hd,true);rows.forEach(r=>row(r.c,false,r.col));y+=2};
+ const a=analysis(),ks=Object.keys(S.days).sort();
+ txt('Schmerzkalender: Auswertung',{b:1,s:18,g:2});
+ txt('Erstellt am '+fd(iso(new Date()))+(ks.length?'. Erfasste Tage: '+ks.length+' ('+fd(ks[0])+' bis '+fd(ks[ks.length-1])+').':'. Noch keine Einträge erfasst.'),{c:MU,s:9,g:3});
+ const effTable=(list,what)=>{if(!list.length){txt('Noch keine auswertbaren Einträge. Markieren Sie '+what+' und tragen Sie Schmerzwerte davor und danach ein.',{c:MU,s:9});return}
+  table(['Name','Einnahmen','Schmerz vorher','nach 2-3 Std.','Veränderung'],list.map(r=>({c:[r.name,r.n,fm(r.before),fm(r.after),(r.delta>0?'+':'')+fm(r.delta)],col:[0,0,0,0,r.delta<-.2?[47,143,78]:r.delta>.2?[192,57,43]:INK]})),[.38,.14,.16,.16,.16]);
+  txt('Skala 0 (kein Schmerz) bis 5 (sehr stark). Verglichen wird die Stunde vor und während der Markierung mit der Stunde 2 und 3 Stunden danach. Das zeigt Zusammenhänge im Verlauf, keinen Nachweis einer Wirkung.',{c:MU,s:8})};
+ const S_={
+ kpi(){h2('Überblick');table(['Kennzahl','Wert'],[{c:['Tage erfasst',ks.length]},{c:['Schmerzfreie Tage',a.schmerzfreieTage.length]},{c:['Tage mit starkem Schmerz',a.tageMitStarkemSchmerz.length]},{c:['Durchschnittliche Schmerzstufe (0-5)',fm(a.durchschnittSchmerz)]}],[.7,.3]);
+  txt('Verlauf der letzten 30 Tage',{b:1,s:11,g:2});need(52);const x0=M+4,cw=CW-4,bw=cw/30,y0=y+36;doc.setFontSize(7);doc.setTextColor(...MU);doc.setDrawColor(213,219,229);
+  for(let l=0;l<=5;l++){const yy=y0-l*6;doc.line(x0,yy,M+CW,yy);doc.text(String(l),M,yy+1)}
+  for(let j=0;j<30;j++){const k=addD(iso(new Date()),j-29),d=S.days[k],s=d?st(d):null;if(s&&s.n){doc.setFillColor(...lighten(C[s.max],.55));doc.rect(x0+j*bw+.3,y0-s.max*6,bw-.6,Math.max(s.max*6,.4),'F');doc.setFillColor(...rgb(C[Math.round(s.avg)]));doc.rect(x0+j*bw+1,y0-s.avg*6,bw-2,Math.max(s.avg*6,.3),'F')}
+   if(j%5==0)doc.text(fd(k,{day:'2-digit',month:'2-digit'}),x0+j*bw,y0+4)}
+  y=y0+8;txt('Hell: stärkster Schmerz des Tages. Dunkel: durchschnittlicher Schmerz.',{c:MU,s:8})},
+ med(){h2('Medikamente: Schmerz vorher und nachher');effTable(a.medikamente,'Medikamente')},
+ oth(){h2('Andere Maßnahmen: Schmerz vorher und nachher');effTable(a.maßnahmen,'Maßnahmen')},
+ sleep(){h2('Schlaf und Schmerz am Folgetag');const s=a.schlaf;if(!(s.ge7.n||s.lt7.n))txt('Noch keine Daten: Schlafstunden an einem Tag und Schmerzwerte am Folgetag werden benötigt.',{c:MU,s:9});else table(['Schlaf in der Nacht','Tage','Durchschnittlicher Schmerz am Folgetag'],[{c:['7 Stunden oder mehr',s.ge7.n,fm(s.ge7.avg)]},{c:['weniger als 7 Stunden',s.lt7.n,fm(s.lt7.avg)]}],[.4,.15,.45])},
+ ph(){h2('Auffällig lange Schmerzphasen');const c=a.phasenKriterium;txt('Kriterium: ab Stärke "'+c.minStufe+'" und mindestens '+c.minStunden+' Stunden.',{c:MU,s:9});const p=a.langePhasen;if(!p.length)txt('Keine Phasen mit diesen Kriterien.',{c:MU,s:9});else table(['Beginn','Dauer','Höchste Stufe'],p.map(x=>({c:[fd(x.datum)+' ab '+x.start+' Uhr',x.stunden+' Std.',x.maxStufe],col:[0,x.stunden>=12?[192,57,43]:INK,0]})),[.5,.2,.3])}};
+ keys.forEach(k=>S_[k]());
+ y+=4;txt('Hinweis: Die Auswertungen zeigen Zusammenhänge im eigenen Verlauf und keinen Nachweis einer Wirkung. Bitte besprechen Sie sie mit Ihrer Ärztin oder Ihrem Arzt.',{c:MU,s:8});
+ const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MU);doc.text('Seite '+i+' von '+n,W-M,291,{align:'right'});doc.text('Mein Schmerzkalender',M,291)}
+ return doc}
+const PDFN={kpi:'uebersicht',med:'medikamente',oth:'massnahmen',sleep:'schlaf',ph:'schmerzphasen',all:'auswertung'};
+async function pdfExport(k){const m=$('#pdfs');m.textContent='PDF wird erstellt …';
+ try{const doc=await makePdf(k=='all'?['kpi','med','oth','sleep','ph']:[k]),name='schmerzkalender-'+PDFN[k]+'-'+iso(new Date())+'.pdf',r=await deliver(name,doc.output('blob'),'application/pdf');m.textContent=r=='saved'?'PDF gespeichert: '+name:'Download gestartet: '+name+'. Falls nichts passiert, öffnen Sie die Seite in Safari oder auf einem Computer.'}
+ catch(e){m.textContent=e&&e.code==='declined'?'Speichern abgebrochen.':(e&&e.message&&e.message.startsWith('pdf')?'Die PDF-Bibliothek konnte nicht geladen werden. Bitte prüfen Sie Ihre Internetverbindung.':'PDF konnte nicht gespeichert werden.')}}
+$('#ana').addEventListener('click',e=>{const b=e.target.closest('[data-pdf]');if(b)pdfExport(b.dataset.pdf)});
+
+/* Neuerungen / Patch Notes */
+const PATCH=[{v:'1.1.0',date:'2026-12-22',groups:[
+ {t:'Eintragen im Kalender',i:[
+  'Die Schmerzstärke wählen Sie über ein Auswahlmenü, das sich beim Klick oder Antippen einer Zelle öffnet.',
+  'Das Menü hat einen roten Button „Eintrag entfernen“ mit Papierkorb-Symbol.',
+  'Einträge lassen sich per Doppelklick oder doppeltem Antippen entfernen.',
+  'In den Zeilen Medikation und Andere Maßnahmen öffnet ein Klick auf eine Zelle direkt ein Menü. Die Eingabefelder „für die nächste Markierung“ sind entfallen.',
+  'Bestehende Einträge zeigen ihren vollständigen Text und sind dort bearbeitbar.',
+  'Bei Andere Maßnahmen gibt es eine Schnellauswahl der zuletzt verwendeten Einträge.']},
+ {t:'Medikamente',i:[
+  'Neuer Tab „Medikamente“: Medikamente einmalig erfassen, zum Beispiel mit Dosis, und bei Bedarf wieder entfernen.',
+  'In der Zeile Medikation wählen Sie Medikamente aus einem Dropdown-Menü. Über „Anderes Medikament …“ tragen Sie einen Namen frei ein.',
+  'Pro Uhrzeit sind mehrere Medikamente möglich („+ Weiteres Medikament hinzufügen“). Im Raster steht dann zum Beispiel „2×“.',
+  'Jedes Medikament lässt sich einzeln über einen roten Papierkorb-Button löschen. „Alle entfernen“ löscht alle Medikamente einer Uhrzeit.',
+  'Bereits eingetragene Medikamente wurden automatisch in die Liste übernommen.',
+  'Die Medikamentenliste ist in Export und Import enthalten.']},
+ {t:'Auswertung',i:[
+  'Jede Auswertung und alle zusammen lassen sich als PDF herunterladen, mit Kennzahlen, Diagramm, Tabellen, Seitenzahlen und Hinweis.',
+  'Die Auswertung berücksichtigt mehrere Medikamente je Uhrzeit.']},
+ {t:'Sichern und Speichern',i:[
+  'Der Export lässt sich als Datei speichern (JSON), zusätzlich zum Kopieren in die Zwischenablage.',
+  'Am Samstag und Sonntag erinnert die Anwendung an einen Export, wenn der letzte länger als 7 Tage her ist.',
+  'Die Anwendung bittet den Browser, den Speicher als dauerhaft zu markieren. Das Ergebnis steht unter „Import / Export“.']},
+ {t:'Handy und Darstellung',i:[
+  'Der Kalender lässt sich auf dem Touchscreen seitlich wischen, ohne etwas einzutragen. Die Beschriftungsspalte bleibt dabei stehen.',
+  'Größere Felder, kein Zoom beim Tippen in Eingabefelder, kompaktere Abstände und eine schmalere Beschriftungsspalte auf dem iPhone.',
+  'Menüs und Fenster passen jetzt auch auf schmale Bildschirme.',
+  'Neuer Tab „Neuerungen“ mit diesen Patch Notes.']}]}];
+function patchView(){$('#pn2').innerHTML=PATCH.map(r=>'<div class="card pnote"><h2>Version '+esc(r.v)+'</h2><div class="d">'+fd(r.date)+'</div>'+r.groups.map(g=>'<h3>'+esc(g.t)+'</h3><ul>'+g.i.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>').join('')+'</div>').join('')}
+/* Wochenend-Erinnerung: Sa/So, wenn der letzte Export länger als 7 Tage zurückliegt */
+function remind(){const el=$('#rm'),dow=new Date().getDay(),wk=dow===0||dow===6,has=Object.keys(S.days).length>0,last=S.lastExport||0,old=!last||Date.now()-last>7*864e5;
+ if(wk&&has&&old&&S.snooze!==iso(new Date())){$('#rmt').textContent=last?'Wochenend-Erinnerung: Ihr letzter Export liegt '+Math.floor((Date.now()-last)/864e5)+' Tage zurück. Bitte sichern Sie Ihre Daten.':'Wochenend-Erinnerung: Sie haben noch keinen Export erstellt. Bitte sichern Sie Ihre Daten.';el.style.display='flex'}else el.style.display='none'}
+$('#rmx').onclick=()=>{tab('dat');saveFile()};
+$('#rmh').onclick=()=>{S.snooze=iso(new Date());save();remind()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)remind()});
+function medView(){const l=meds();$('#medl').innerHTML=l.length?l.map((n,k)=>'<div class="hist" style="grid-template-columns:1fr auto;cursor:default"><b>'+esc(n)+'</b><button class="b" data-md="'+k+'" aria-label="'+esc(n)+' entfernen">Entfernen</button></div>').join('')+'<p class="hint">Das Entfernen aus der Liste ändert keine bereits erfassten Einträge.</p>':'<p class="mu">Noch keine Medikamente gespeichert. Tragen Sie oben das erste ein.</p>'}
+function medAdd(){const n=$('#medin').value.trim();if(!n)return;if(!meds().some(x=>x.toLowerCase()===n.toLowerCase()))meds().push(n);save();$('#medin').value='';medView();grid()}
+$('#medadd').onclick=medAdd;$('#medin').onkeydown=e=>{if(e.key==='Enter')medAdd()};
+$('#medl').onclick=e=>{const b=e.target.closest('[data-md]');if(b){meds().splice(+b.dataset.md,1);save();medView()}};
+load();if(!S.meds){S.meds=[...new Set(Object.values(S.days).flatMap(d=>Object.values(d.m||{}).flatMap(asList)))].sort();save()}head();persist();remind();addEventListener('pointerdown',persist,{once:true});
 </script></body></html>
